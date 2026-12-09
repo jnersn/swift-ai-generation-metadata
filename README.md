@@ -39,7 +39,7 @@ instead of trapping.
 Add the package with Swift Package Manager and depend on the `AIGenerationMetadata` product:
 
 ```swift
-.package(url: "https://github.com/nordlate/swift-ai-generation-metadata", from: "0.1.0")
+.package(url: "https://github.com/jnersn/swift-ai-generation-metadata", from: "0.1.0")
 ```
 
 ```swift
