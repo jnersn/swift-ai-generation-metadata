@@ -93,7 +93,7 @@ The tests build their fixture files in code (PNG chunks, EXIF blocks, small MP4s
 
 ## Contributing
 
-Maintained for the needs of the app that uses it; contributions are welcome. See `CONTRIBUTING.md`.
+Maintained for the needs of the app that uses it, with no promised roadmap, support window or response time. Contributions are welcome: open an issue before starting anything beyond a small fix. A new format or a parser fix comes with a test that builds a file the way the tool writes it and a note in `CHANGELOG.md`; a change to what is extracted from an existing file also bumps `MediaMetadataExtractor.parserVersion`. Contributions are licensed under this repository's MIT License.
 
 ## Licence
 
