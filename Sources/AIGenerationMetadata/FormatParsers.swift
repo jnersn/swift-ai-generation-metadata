@@ -3,10 +3,14 @@ import Foundation
 enum FormatParsers {
     static func parseA1111(_ text: String, into result: ExtractedMediaMetadata) -> ExtractedMediaMetadata {
         var r = result
-        let negSep = "\nNegative prompt: "
+        let negSep = "Negative prompt: "
         let promptPart: String
         let remainder: String
-        if let negRange = text.range(of: negSep) {
+        if text.hasPrefix(negSep) {
+            // Forge strips the initial newline when the positive prompt is empty.
+            promptPart = ""
+            remainder = String(text.dropFirst(negSep.count))
+        } else if let negRange = text.range(of: "\n" + negSep) {
             promptPart = String(text[text.startIndex..<negRange.lowerBound])
             remainder = String(text[negRange.upperBound...])
         } else {

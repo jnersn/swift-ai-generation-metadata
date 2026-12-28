@@ -84,7 +84,7 @@ final class ImageSignatureAndPlatformTests: XCTestCase {
 
     /// A change here is deliberate: bump `parserVersion` with every change to extraction output.
     func testParserVersion() {
-        XCTAssertEqual(MediaMetadataExtractor.parserVersion, 1)
+        XCTAssertEqual(MediaMetadataExtractor.parserVersion, 2)
     }
 
     // MARK: - Builders

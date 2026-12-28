@@ -3,6 +3,12 @@
 The package uses semantic versioning. Before 1.0.0, a minor version may change the public API. Each entry also names the
 `MediaMetadataExtractor.parserVersion` it ships, which goes up whenever extraction output changes.
 
+## Unreleased (parser version 2)
+
+- Keep negative prompts separate when Automatic1111 or Forge omits an empty positive prompt.
+- Read Flux, SD3, HiDream, Qwen Image and Hunyuan Video encoder text and linked ComfyUI sampler and scheduler values.
+- Trace saved CogVideoX videos to their prompts, model and sampling settings.
+
 ## 0.1.0
 
 First release (parser version 1).
