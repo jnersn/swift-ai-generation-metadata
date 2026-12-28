@@ -13,13 +13,13 @@ extension FormatParsers {
             root = graph
         }
         let sampler = finalSampler(in: root)
-        if let sampler, ["KSampler", "KSamplerAdvanced"].contains(sampler.classType) {
+        if let sampler, ["KSampler", "KSamplerAdvanced", "CogVideoSampler"].contains(sampler.classType) {
             let inputs = sampler.inputs
             r.steps = Int32(clamping: resolveLinkedScalar(inputs["steps"], in: root) as? Int ?? 0)
             r.guidanceScale = resolveLinkedScalar(inputs["cfg"], in: root) as? Double ?? 0
-            r.sampler = inputs["sampler_name"] as? String ?? ""
-            r.scheduler = inputs["scheduler"] as? String ?? ""
-            r.denoise = resolveLinkedScalar(inputs["denoise"], in: root) as? Double ?? 0
+            r.sampler = linkedString(inputs, key: "sampler_name", root: root) ?? ""
+            r.scheduler = linkedString(inputs, key: "scheduler", root: root) ?? ""
+            r.denoise = resolveLinkedScalar(inputs["denoise"] ?? inputs["denoise_strength"], in: root) as? Double ?? 0
             r.seed = seedString(resolveLinkedScalar(inputs["seed"] ?? inputs["noise_seed"], in: root))
             r.prompt = traceToText(inputs, key: "positive", root: root).text
             r.negativePrompt = traceToText(inputs, key: "negative", root: root).text
@@ -97,8 +97,8 @@ extension FormatParsers {
             }
         }
         return nodes(in: root).lazy
-            .filter { ["CLIPTextEncode", "CLIPTextEncodeSDXL"].contains($0.classType) && !negativeEncoders.contains($0.id) }
-            .compactMap { encoderText($0.inputs, root: root) }
+            .filter { isTextEncoder($0.classType) && !negativeEncoders.contains($0.id) }
+            .compactMap { encoderText($0.inputs, type: $0.classType, root: root) }
             .first ?? ""
     }
 
@@ -117,7 +117,7 @@ extension FormatParsers {
 
     // MARK: - Graph helpers
 
-    private static let samplerClassTypes: Set<String> = ["KSampler", "KSamplerAdvanced", "SamplerCustomAdvanced", "SamplerCustom"]
+    private static let samplerClassTypes: Set<String> = ["KSampler", "KSamplerAdvanced", "CogVideoSampler", "SamplerCustomAdvanced", "SamplerCustom"]
 
     private struct Node {
         let id: String
@@ -146,19 +146,19 @@ extension FormatParsers {
         nodes(in: root).filter { samplerClassTypes.contains($0.classType) }
     }
 
-    /// The sampler whose result is saved: walk back from a SaveImage node (else any other node
+    /// The sampler whose result is saved: walk back from a SaveImage or SaveVideo node (else any other node
     /// with an `images` input, such as PreviewImage) through decode and latent steps to the
     /// first sampler. That is the final pass of a hires-fix or refiner workflow. Without an
     /// output node, the sampler with the highest node id.
     private static func finalSampler(in root: [String: Any]) -> Node? {
         let all = nodes(in: root)
         let byID = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let outputs = all.filter { $0.inputs["images"] is [Any] }
-            .sorted { ($0.classType == "SaveImage" ? 0 : 1) < ($1.classType == "SaveImage" ? 0 : 1) }
+        let saves = all.filter { $0.classType == "SaveImage" || $0.classType == "SaveVideo" }
+        let outputs = saves + all.filter { $0.classType != "SaveImage" && $0.inputs["images"] is [Any] }
         for output in outputs {
             var current = output
             for _ in 0..<30 {
-                guard let next = ["images", "samples", "latent_image", "latent", "image", "pixels"].lazy
+                guard let next = ["video", "images", "samples", "latent_image", "latent", "image", "pixels"].lazy
                         .compactMap({ (current.inputs[$0] as? [Any])?.first as? String })
                         .first.flatMap({ byID[$0] }) else { break }
                 if samplerClassTypes.contains(next.classType) { return next }
@@ -193,7 +193,7 @@ extension FormatParsers {
               let node = root[nid] as? [String: Any],
               let ni = node["inputs"] as? [String: Any]
         else { return ("", nil) }
-        if let text = encoderText(ni, root: root) { return (text, nid) }
+        if let text = encoderText(ni, type: node["class_type"] as? String ?? "", root: root) { return (text, nid) }
         let slot = link.count > 1 ? (link[1] as? Int ?? 0) : 0
         let first = (ni["positive"] != nil && ni["negative"] != nil) ? (slot == 1 ? "negative" : "positive") : key
         var followKeys = [first]
@@ -207,16 +207,31 @@ extension FormatParsers {
         return ("", nil)
     }
 
-    /// An encoder's text: `text` (else `text_g` of CLIPTextEncodeSDXL), literal or linked from a
-    /// string node (String Literal, WAS Text, wildcards). Nil when the node has no usable text.
-    private static func encoderText(_ ni: [String: Any], root: [String: Any]) -> String? {
-        for key in ["text", "text_g"] {
-            if let text = ni[key] as? String { return text }
-            guard let link = ni[key] as? [Any], let nid = link.first as? String,
-                  let source = (root[nid] as? [String: Any])?["inputs"] as? [String: Any] else { continue }
-            for field in ["text", "string", "value"] {
-                if let text = source[field] as? String { return text }
-            }
+    private static func isTextEncoder(_ type: String) -> Bool {
+        ["CLIPTextEncode", "CLIPTextEncodeSDXL", "CLIPTextEncodeFlux", "CLIPTextEncodeSD3",
+         "CLIPTextEncodeHiDream", "CogVideoTextEncode"].contains(type)
+            || type.hasPrefix("TextEncodeQwenImage") || type.hasPrefix("TextEncodeHunyuanVideo")
+    }
+
+    /// Prefer the full T5 prompt over short CLIP variants. Only known encoders get the
+    /// extra keys so a conditioning node's unrelated prompt cannot mask its input.
+    private static func encoderText(_ inputs: [String: Any], type: String, root: [String: Any]) -> String? {
+        let keys = isTextEncoder(type)
+            ? ["t5xxl", "text", "text_g", "clip_l", "clip_g", "prompt", "llama"]
+            : ["text", "text_g"]
+        for key in keys {
+            if let value = linkedString(inputs, key: key, root: root) { return value }
+        }
+        return nil
+    }
+
+    /// A literal widget or one link to a selector or primitive. Check the requested
+    /// field first because a single selector can expose both sampler and scheduler.
+    private static func linkedString(_ inputs: [String: Any], key: String, root: [String: Any]) -> String? {
+        if let value = inputs[key] as? String, !value.isEmpty { return value }
+        guard let source = traceToInputs(inputs, key: key, root: root) else { return nil }
+        for field in [key, "text", "string", "value", "Value"] {
+            if let value = source[field] as? String, !value.isEmpty { return value }
         }
         return nil
     }
@@ -267,6 +282,7 @@ extension FormatParsers {
               let node = root[nid] as? [String: Any],
               let ni = node["inputs"] as? [String: Any]
         else { return "" }
+        if node["class_type"] as? String == "DownloadAndLoadCogVideoModel", let name = ni["model"] as? String { return name }
         if let name = ni["ckpt_name"] as? String { return name }
         if let name = ni["unet_name"] as? String { return name }
         return traceModelName(ni, root: root, depth: depth + 1)

@@ -17,6 +17,15 @@ final class ExifUserCommentFallbackTests: XCTestCase {
 
     private static let a1111 = "a cat on a sofa\nNegative prompt: ugly\nSteps: 20, Sampler: Euler a, CFG scale: 7, Seed: 5, Size: 4x4"
 
+    func testNegativeOnlyCommentKeepsPlatform() throws {
+        let text = "Negative prompt: noise\nSteps: 20, Seed: 5"
+        let url = try writeJPEG(userComment: Array("UNICODE\0".utf8) + Array(text.utf16).flatMap { [UInt8($0 >> 8), UInt8($0 & 0xFF)] })
+        let result = MediaMetadataExtractor.extract(from: url)
+        XCTAssertEqual(result.sourcePlatform, "Automatic1111")
+        XCTAssertEqual(result.prompt, "")
+        XCTAssertEqual(result.negativePrompt, "noise")
+    }
+
     func testPiexifUnicodeCommentParsesAsAutomatic1111() throws {
         let url = try writeJPEG(userComment: Array("UNICODE\0".utf8) + Array(Self.a1111.utf16).flatMap { [UInt8($0 >> 8), UInt8($0 & 0xFF)] })
         let result = MediaMetadataExtractor.extract(from: url)

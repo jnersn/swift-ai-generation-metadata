@@ -33,7 +33,8 @@ public enum MediaMetadataExtractor {
     /// can re-read files extracted by an older version.
     ///
     /// 1: first release.
-    public static let parserVersion = 1
+    /// 2: negative-only A1111 prompts, additional ComfyUI encoders, linked selectors and CogVideoX.
+    public static let parserVersion = 2
 
     /// Reads the generation metadata and the displayed dimensions of the image at `url`.
     ///
@@ -181,7 +182,7 @@ private extension MediaMetadataExtractor {
         // prompt, instead of labelling any non-empty comment Automatic1111.
         guard comment.contains("Steps:") || comment.contains("Negative prompt:") else { return }
         result = FormatParsers.parseA1111(comment, into: result)
-        if !result.prompt.isEmpty { result.sourcePlatform = "Automatic1111" }
+        if !result.prompt.isEmpty || !result.negativePrompt.isEmpty { result.sourcePlatform = "Automatic1111" }
     }
 
     /// A `parameters` tEXt/EXIF chunk is A1111/Forge's own format (`prompt\nNegative
