@@ -1,6 +1,6 @@
+@testable import AIGenerationMetadata
 import Compression
 import XCTest
-@testable import AIGenerationMetadata
 
 final class MediaMetadataExtractorTests: XCTestCase {
 

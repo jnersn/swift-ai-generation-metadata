@@ -1,5 +1,5 @@
-import XCTest
 @testable import AIGenerationMetadata
+import XCTest
 
 /// One text budget per image, covering repeated and unknown keywords.
 extension MediaMetadataExtractorHardeningTests {

@@ -1,6 +1,6 @@
+@testable import AIGenerationMetadata
 import ImageIO
 import XCTest
-@testable import AIGenerationMetadata
 
 /// The direct UserComment read also runs when ImageIO lists the UserComment but not as text.
 final class ExifUserCommentFallbackTests: XCTestCase {

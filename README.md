@@ -91,6 +91,8 @@ swift test
 
 The tests build their fixture files in code (PNG chunks, EXIF blocks, small MP4s), plus two small Fooocus files embedded as base64.
 
+Lint with `swiftlint` in the repository root (not with `--config`, which ignores the config in `Tests`). An error fails the Lint workflow. `.swiftlint-base.yml` and `Tests/.swiftlint.yml` are shared copies and are not edited here.
+
 ## Contributing
 
 Maintained for the needs of the app that uses it, with no promised roadmap, support window or response time. Contributions are welcome: open an issue before starting anything beyond a small fix. A new format or a parser fix comes with a test that builds a file the way the tool writes it and a note in `CHANGELOG.md`; a change to what is extracted from an existing file also bumps `MediaMetadataExtractor.parserVersion`. Contributions are licensed under this repository's MIT License.

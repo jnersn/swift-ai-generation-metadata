@@ -1,5 +1,5 @@
-import XCTest
 @testable import AIGenerationMetadata
+import XCTest
 
 /// The file's content, not its extension, picks the parser, and a platform is labelled
 /// only when its data is recognised.

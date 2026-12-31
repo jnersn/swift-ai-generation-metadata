@@ -1,8 +1,8 @@
+@testable import AIGenerationMetadata
 import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
 import XCTest
-@testable import AIGenerationMetadata
 
 /// Rotated JPEG dimensions, Midjourney's trailing Job ID, and InvokeAI 4's model name.
 final class ExtractionDefectTests: XCTestCase {

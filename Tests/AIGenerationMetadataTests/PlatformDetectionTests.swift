@@ -1,6 +1,6 @@
+@testable import AIGenerationMetadata
 import ImageIO
 import XCTest
-@testable import AIGenerationMetadata
 
 /// Platform-detection false positives: an ordinary photo's EXIF UserComment
 /// mislabeled as an Automatic1111 prompt, and a Fooocus/SwarmUI JSON blob sitting in the

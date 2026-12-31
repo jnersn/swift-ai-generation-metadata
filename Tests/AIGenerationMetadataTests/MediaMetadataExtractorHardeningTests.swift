@@ -1,6 +1,6 @@
+@testable import AIGenerationMetadata
 import Compression
 import XCTest
-@testable import AIGenerationMetadata
 
 /// Hostile and out-of-range inputs that could otherwise trap or drive unbounded allocations:
 /// 64-bit ComfyUI seeds and PNG/zlib hardening. A reader that traps on one bad file stops a

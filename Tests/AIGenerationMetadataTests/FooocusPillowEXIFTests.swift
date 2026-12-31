@@ -1,6 +1,6 @@
+@testable import AIGenerationMetadata
 import ImageIO
 import XCTest
-@testable import AIGenerationMetadata
 
 /// Fooocus JPEG and WebP files, written the way Fooocus writes them.
 ///
