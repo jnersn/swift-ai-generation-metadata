@@ -1,5 +1,5 @@
-import XCTest
 @testable import AIGenerationMetadata
+import XCTest
 
 /// `FormatParsers.parseComfyUI` on graphs with more than one path: ControlNet nodes
 /// with both positive and negative inputs and outputs, several samplers (base + hires fix),

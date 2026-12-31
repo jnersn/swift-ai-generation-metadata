@@ -1,5 +1,5 @@
-import XCTest
 @testable import AIGenerationMetadata
+import XCTest
 
 final class GenerationMetadataTests: XCTestCase {
     private func png(_ key: String, _ text: String) throws -> ExtractedMediaMetadata {

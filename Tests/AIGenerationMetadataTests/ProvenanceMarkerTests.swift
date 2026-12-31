@@ -1,5 +1,5 @@
-import XCTest
 @testable import AIGenerationMetadata
+import XCTest
 
 /// `PNGProvenanceMarker`: a tool's own chunk next to A1111-style `parameters` relabels the image.
 final class ProvenanceMarkerTests: XCTestCase {
@@ -49,7 +49,7 @@ final class ProvenanceMarkerTests: XCTestCase {
         let markers = [
             PNGProvenanceMarker(keyword: "a-tool", platform: "A"),
             PNGProvenanceMarker(keyword: "b-tool", platform: "B"),
-            PNGProvenanceMarker(keyword: "parameters", platform: "never"),
+            PNGProvenanceMarker(keyword: "parameters", platform: "never")
         ]
 
         XCTAssertEqual(MediaMetadataExtractor.extract(from: url, provenanceMarkers: markers).sourcePlatform, "B")

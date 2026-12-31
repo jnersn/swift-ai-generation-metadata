@@ -1,5 +1,5 @@
-import XCTest
 @testable import AIGenerationMetadata
+import XCTest
 
 /// Direct coverage of `FormatParsers.parseComfyUI` for widget values that have been
 /// "converted to input": the ComfyUI editor's context-menu action that turns a

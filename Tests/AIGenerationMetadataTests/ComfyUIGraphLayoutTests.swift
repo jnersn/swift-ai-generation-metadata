@@ -1,5 +1,5 @@
-import XCTest
 @testable import AIGenerationMetadata
+import XCTest
 
 /// ComfyUI graph layouts beyond KSampler and BasicGuider: CFGGuider, SamplerCustom,
 /// linked encoder text and CLIPTextEncodeSDXL.
